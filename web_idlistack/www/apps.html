@@ -1,0 +1,293 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<style>
+    body {
+        background-color: #f5f6f7;
+    }
+
+    /* Hero Section */
+    .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 2rem;
+        padding: 5rem 2rem 3rem;
+    }
+
+    .hero-text {
+        flex: 1 1 450px;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+        color: #555;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .hero-button {
+        background: #e93cac;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(233, 60, 172, 0.3);
+        transition: all 0.25s ease;
+    }
+
+    .hero-button:hover {
+        background: #d5309a;
+        box-shadow: 0 4px 12px rgba(233, 60, 172, 0.4);
+    }
+
+    .hero-image {
+        flex: 1 1 350px;
+        text-align: center;
+    }
+
+    .hero-image img {
+        max-width: 320px;
+        width: 100%;
+        height: auto;
+    }
+
+    /* App Cards Section */
+    .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        justify-items: center;
+    }
+
+    .app-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        width: 100%;
+        max-width: 340px;
+        text-align: left;
+        transition: all 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .app-card:hover {
+        box-shadow: 0 0 0 3px rgba(233, 60, 172, 0.3);
+        transform: translateY(-4px);
+    }
+
+    .app-card-body {
+        padding: 2rem 1.5rem 1rem;
+    }
+
+    .app-card-footer {
+        border-top: 1px solid #eee;
+        padding: 1rem 1.5rem;
+        background-color: #fafafa;
+        border-radius: 0 0 16px 16px;
+        text-align: right;
+    }
+
+    .app-logo {
+        height: 48px;
+        width: 48px;
+        object-fit: contain;
+        margin-bottom: 1rem;
+    }
+
+    .app-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .app-description {
+        font-size: 0.95rem;
+        color: #555;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.4rem;
+        min-height: 4.2rem;
+    }
+
+    .read-more {
+        color: #e93cac;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-top: 0.25rem;
+    }
+
+    .app-price {
+        font-weight: 600;
+        color: #222;
+        margin-top: 0.5rem;
+    }
+
+    .btn-deploy {
+        background: #e93cac;
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-deploy:hover {
+        background: #d5309a;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero container">
+    <div class="hero-text">
+        <h1 class="hero-title">Tech That Gives A Damn</h1>
+        <p class="hero-subtitle">
+            Too little money, too few engineers, too much complexity: The nonprofit loop we’re breaking.
+        </p>
+        <a href="#" class="hero-button">Join the Beta</a>
+    </div>
+
+    <div class="hero-image">
+        <img src="icon.png" alt="Hero Illustration">
+    </div>
+</section>
+
+<!-- Apps Listing Section -->
+<div class="container my-5">
+    <div class="apps-grid">
+        {% for app in apps %}
+        <div class="app-card">
+            <div class="app-card-body">
+                {% if app.app_logo %}
+                <img src="{{ app.app_logo }}" alt="{{ app.app_name }}" class="app-logo">
+                {% endif %}
+                <div class="app-title">{{ app.app_name }}</div>
+                <div>
+                    <div class="app-description" id="desc-{{ loop.index }}">{{ app.description }}</div>
+                    <span class="read-more" data-target="desc-{{ loop.index }}">Read more</span>
+
+                </div>
+                <div class="app-price mt-3">
+                    ₹{{ app.price or 0 }}
+                    <span style="font-weight:400;font-size:0.9rem;color:#666;">/month</span>
+                    {% if app.auto_migration_available =="1" %}
+                    <span class="badge bg-success" title="Auto Migrate">Auto Migration Available</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if frappe.session and frappe.session.user and frappe.session.user != 'Guest' %}
+            <div class="app-card-footer mt-3" style="margin-top:auto;">
+                <button class="btn btn-primary w-100" onclick="checkLoginStatus('{{ app.name }}')">
+                    Deploy App
+                </button>
+            </div>
+            {% else %}
+            {%endif%}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not apps %}
+    <div class="text-center text-muted mt-4">No applications found.</div>
+    {% endif %}
+</div>
+
+<!-- Signup Modal -->
+<div class="modal fade" id="signupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create an account to deploy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>You need to create an account or sign in to deploy apps. Would you like to sign up now?</p>
+            </div>
+            <div class="modal-footer">
+                <a href="/login" class="btn btn-outline-secondary">Sign in</a>
+                <a href="/signup" class="btn btn-primary" style="background:#e93cac;border:none;">Create an account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".read-more").forEach(link => {
+            const targetId = link.dataset.target;
+            const desc = document.getElementById(targetId);
+            const fullText = desc.innerText.trim();
+
+            if (fullText.length < 120) {
+                link.style.display = "none";
+            }
+
+            link.addEventListener("click", function () {
+                if (desc.classList.contains("expanded")) {
+                    desc.classList.remove("expanded");
+                    desc.style.display = "-webkit-box";
+                    desc.style.webkitLineClamp = "3";
+                    link.innerText = "Read more";
+                } else {
+                    desc.classList.add("expanded");
+                    desc.style.display = "block";
+                    desc.style.webkitLineClamp = "unset";
+                    link.innerText = "Show less";
+                }
+            });
+        });
+    });
+</script>
+<script>
+    //Check login status before allowing deployment
+    function checkLoginStatus(appName) {
+        const user = "{{ frappe.session.user }}";
+        if (user && user !== "Guest") {
+            // Logged-in user
+            window.location.href = `/app_details?app=${encodeURIComponent(appName)}&id=${frappe.session.user}`;
+        } else {
+            // redirect user to login page
+            window.location.href = "/login?redirect-to=%2Fapps";
+        }
+    }
+
+
+    function deployApp(appName) {
+        frappe.call({
+            method: "your_app.api.deploy_app",  // Replace with your custom backend method
+            args: { app_name: appName },
+            freeze: true,
+            freeze_message: "Deploying your app...",
+            callback: function (r) {
+                if (!r.exc) {
+                    frappe.msgprint(`🚀 ${appName} deployed successfully!`);
+                } else {
+                    frappe.msgprint("Something went wrong while deploying the app.");
+                }
+            },
+        });
+    }
+
+</script>
+
+
+
+
+{% endblock %}
+

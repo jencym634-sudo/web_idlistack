@@ -1,0 +1,309 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<style>
+    body {
+        background: linear-gradient(145deg, #f8fafc, #eceff4);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .app-detail-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 3rem 1.5rem;
+    }
+
+    .app-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        padding: 2.5rem 3rem;
+        max-width: 950px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .app-card:hover {
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+    }
+
+    .app-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .app-logo {
+        width: 120px;
+        height: 120px;
+        border-radius: 16px;
+        background: #fafafa;
+        object-fit: contain;
+        padding: 1rem;
+        box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .app-info {
+        flex: 1;
+    }
+
+    .app-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 0.5rem;
+        margin-top: 0%;
+    }
+
+    .app-description {
+        color: #4b5563;
+        line-height: 1.7;
+        margin-bottom: 1.25rem;
+        font-size: 1rem;
+    }
+
+    .app-price {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        border-radius: 10px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #e93cac, #b83280);
+        border: none;
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #d12b96, #9d2a6b);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-primary {
+        border: 2px solid #e93cac;
+        color: #e93cac;
+        background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: #e93cac;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    /* Dynamic Forms Section */
+    .form-section {
+        margin-top: 2rem;
+        /*background: #f9fafb;*/
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.03);
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-section h5 {
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        border: 1px solid #d1d5db;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #fff;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #e93cac;
+        box-shadow: 0 0 0 3px rgba(233, 60, 172, 0.15);
+        outline: none;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.6rem 1.4rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #15803d, #14532d);
+        transform: translateY(-1px);
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+        margin-top: 1.5rem;
+        background: #e5e7eb;
+        border-radius: 10px;
+        height: 10px;
+        overflow: hidden;
+        display: none;
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(135deg, #e93cac, #b83280);
+        border-radius: 10px;
+        transition: width 0.3s ease-in-out;
+    }
+
+    @media (max-width: 768px) {
+        .app-card {
+            padding: 2rem;
+        }
+
+        .app-header {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="app-detail-wrapper">
+    <div class="app-card">
+
+        <div class="app-header">
+            {% if app.app_logo %}
+            <img src="{{ app.app_logo }}" alt="{{ app.app_name }}" class="app-logo">
+            {% endif %}
+            <div class="app-info">
+                <h1 class="app-title">{{ app.app_name }}</h1>
+                <p class="app-description">{{ app.description }}</p>
+                <div class="app-price">Price: ₹{{ app.price or 0 }} / month</div>
+
+                <div class="action-buttons">
+                    <button id="btnMigrate" class="btn btn-outline-primary">Migrate</button>
+                    <button id="btnSetupNew" class="btn btn-primary">Setup New</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Migration Form -->
+        <div id="migrationForm" class="form-section d-none">
+            <h5>Migration Details</h5>
+            <form id="migrateAppForm">
+                <div class="mb-3">
+                    <label class="form-label">Existing App URL</label>
+                    <input type="url" name="existing_url" class="form-control" placeholder="https://example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Database Backup File</label>
+                    <input type="file" name="db_backup" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">API Key</label>
+                    <input type="text" name="api_key" class="form-control" placeholder="Enter your API key" required>
+                </div>
+                <button type="submit" class="btn btn-success">Start Migration</button>
+            </form>
+        </div>
+
+        <!-- New Deployment Form -->
+        <div id="setupForm" class="form-section d-none">
+            <h5>New Deployment Details</h5>
+            <form id="setupNewAppForm">
+                <div class="mb-3">
+                    <label class="form-label">App Name</label>
+                    <input type="text" name="app_name" class="form-control" placeholder="My Blog / My Site" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Choose Region</label>
+                    <select name="region" class="form-select" required>
+                        <option value="">Select Region</option>
+                        <option value="in">India</option>
+                        <option value="us">United States</option>
+                        <option value="eu">Europe</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Admin Email</label>
+                    <input type="email" name="admin_email" class="form-control" placeholder="admin@example.com" required>
+                </div>
+                <button type="submit" class="btn btn-success">Deploy App</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const btnMigrate = document.getElementById("btnMigrate");
+        const btnSetupNew = document.getElementById("btnSetupNew");
+        const migrateForm = document.getElementById("migrationForm");
+        const setupForm = document.getElementById("setupForm");
+        const migrateAppForm = document.getElementById("migrateAppForm");
+
+        btnMigrate.addEventListener("click", () => {
+            migrateForm.classList.toggle("d-none");
+            setupForm.classList.add("d-none");
+        });
+
+        btnSetupNew.addEventListener("click", () => {
+            setupForm.classList.toggle("d-none");
+            migrateForm.classList.add("d-none");
+        });
+
+        migrateAppForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const progressWrapper = document.createElement("div");
+            progressWrapper.className = "progress-wrapper";
+            progressWrapper.innerHTML = `<div class="progress-bar"></div>`;
+            migrateAppForm.appendChild(progressWrapper);
+
+            progressWrapper.style.display = "block";
+
+            const bar = progressWrapper.querySelector(".progress-bar");
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                progress += 10;
+                bar.style.width = progress + "%";
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    bar.style.background = "linear-gradient(135deg, #16a34a, #15803d)";
+                    bar.style.transition = "background 0.3s ease";
+                }
+            }, 300);
+        });
+    });
+</script>
+{% endblock %}
