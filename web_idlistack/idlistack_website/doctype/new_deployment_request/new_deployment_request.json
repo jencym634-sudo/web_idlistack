@@ -21,7 +21,11 @@
   "deployment_progress",
   "section_break_eswr",
   "helm_template",
-  "cmd"
+  "cmd",
+  "section_break_bwvu",
+  "plan_type",
+  "valid_till",
+  "cname"
  ],
  "fields": [
   {
@@ -107,12 +111,33 @@
   {
    "fieldname": "deployment_progress",
    "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "section_break_bwvu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Free",
+   "fieldname": "plan_type",
+   "fieldtype": "Data",
+   "label": "Plan Type"
+  },
+  {
+   "fieldname": "cname",
+   "fieldtype": "Data",
+   "label": "cname"
+  },
+  {
+   "default": "Today+15",
+   "fieldname": "valid_till",
+   "fieldtype": "Data",
+   "label": "Valid Till"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-05 22:20:04.551154",
+ "modified": "2025-11-05 23:35:55.854196",
  "modified_by": "Administrator",
  "module": "IdliStack Website",
  "name": "New Deployment Request",
