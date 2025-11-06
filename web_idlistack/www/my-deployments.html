@@ -1,0 +1,355 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<style>
+    body {
+        background: linear-gradient(145deg, #f8fafc, #eceff4);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .deployments-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 3rem 1.5rem;
+    }
+
+    .deployments-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 2.5rem 3rem;
+        max-width: 1200px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .deployments-card:hover {
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.01);
+        transform: translateY(-1px);
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+    }
+
+    .header-section h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    /* ---------- BUTTONS ---------- */
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn-gradient {
+        background: linear-gradient(135deg, #e93cac, #b83280);
+        color: #fff;
+        border: none;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 0.75rem 1.6rem;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .btn-gradient:hover {
+        background: linear-gradient(135deg, #d12b96, #9d2a6b);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(233, 60, 172, 0.4);
+    }
+
+    .btn-refresh {
+        border: 2px solid #e93cac;
+        background: rgba(233, 60, 172, 0.05);
+        color: #b83280;
+        border-radius: 12px;
+        padding: 0.75rem 1.6rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+
+    }
+
+    .btn-refresh:hover {
+        background: linear-gradient(135deg, #e93cac, #b83280);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(233, 60, 172, 0.35);
+    }
+
+    .btn-refresh.loading i {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* ---------- TABLE ---------- */
+    .table-container {
+        border-radius: 0px;
+        overflow-x: auto;
+       
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    thead {
+        background: #f9fafb;
+    }
+
+    thead th {
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 2px solid #e5e7eb;
+        white-space: nowrap;
+    }
+
+    tbody tr {
+        background: #fff;
+        transition: all 0.25s ease;
+    }
+
+    tbody tr:hover {
+        background: #f3f4f6;
+        transform: translateY(-1px);
+    }
+
+    td {
+        padding: 0.9rem 1rem;
+        color: #1f2937;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    td:first-child {
+        text-align: center;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .badge {
+        border-radius: 8px;
+        padding: 0.4rem 0.75rem;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: capitalize;
+    }
+
+    .bg-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .bg-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .bg-warning {
+        background: #fef9c3;
+        color: #854d0e;
+    }
+
+    .bg-info {
+        background: #dbeafe;
+        color: #1e3a8a;
+    }
+
+    .bg-purple {
+        background: #f0abfc;
+        color: #701a75;
+    }
+
+    .days-left {
+        font-weight: 600;
+    }
+
+    .days-left.active {
+        color: #16a34a;
+    }
+
+    .days-left.expired {
+        color: #dc2626;
+    }
+
+    .empty-state {
+        text-align: center;
+        color: #6b7280;
+        padding: 2rem;
+        font-size: 1rem;
+    }
+
+    .login-prompt {
+        text-align: center;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        color: #991b1b;
+        padding: 1.25rem;
+        margin-top: 2rem;
+        font-weight: 500;
+    }
+
+    .login-prompt a {
+        color: #b91c1c;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-prompt a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .deployments-card {
+            padding: 1.5rem;
+        }
+
+        .header-section h2 {
+            font-size: 1.5rem;
+        }
+
+        table {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="deployments-wrapper">
+    <div class="deployments-card">
+        <div class="header-section">
+            <h6>My Deployments</h6>
+            {% if frappe.session.user != "Guest" %}
+            <div class="button-group">
+                <a href="/apps" class="btn-gradient">
+                    Deploy New App
+                </a>
+                <button id="refreshButton" class="btn-refresh">
+                    <i class="fa fa-sync-alt me-2"></i>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if frappe.session.user == "Guest" %}
+        <div class="login-prompt">
+            Please <a href="/login">login</a> or <a href="/signup">register</a> to manage your app deployments.
+        </div>
+        {% else %}
+        {% if deployments and deployments|length > 0 %}
+        <div class="table-container">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>App Type</th>
+                        <th>Domain</th>
+
+                        <th>Plan</th>
+                        <th>Status</th>
+                        <th>Valid Till</th>
+                        <th>Days Left</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in deployments %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ d.app_type or "-" }}</td>
+                        <td>
+                            {% if d.domain %}
+                            <a href="https://{{ d.domain }}" target="_blank"
+                                class="text-decoration-none text-primary">{{ d.domain }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.plan == "Paid" %}
+                            <span class="badge bg-purple">Paid</span>
+                            {% else %}
+                            <span class="badge ">Free</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if d.status == "Success" %}
+                            <span class="badge active">Active</span>
+                            {% elif d.status == "Expired" %}
+                            <span class="badge expired">Expired</span>
+                            {% elif d.status == "Pending" %}
+                            <span class="badge ">Pending</span>
+                            {% else %}
+                            <span class="badge">{{ d.status or "Unknown" }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ d.valid_till or "-" }}</td>
+                        <td>
+                            {% if d.days_left is defined %}
+                            {% if d.days_left > 0 %}
+                            <span class="days-left active">{{ d.days_left }} days</span>
+                            {% else %}
+                            <span class="days-left expired">Expired</span>
+                            {% endif %}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            No deployments found. Click <a href="/app-setup" class="text-primary fw-semibold">New Deployment</a> to
+            create one.
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const refreshBtn = document.getElementById("refreshButton");
+        if (!refreshBtn) return; // skip for guest
+
+        refreshBtn.addEventListener("click", () => {
+            refreshBtn.classList.add("loading");
+            frappe.show_alert({ message: "Refreshing data...", indicator: "blue" });
+            setTimeout(() => {
+                refreshBtn.classList.remove("loading");
+                frappe.show_alert({ message: "Data refreshed!", indicator: "green" });
+                location.reload(); // optional: replace with async refresh if desired
+            }, 1200);
+        });
+    });
+</script>
+{% endblock %}
