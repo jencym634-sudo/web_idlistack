@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ghost.fullname" . }}-config
+data:
+  config.production.json: |
+    {
+      "url": "https://{{ index .Values.ingress.hosts 0 "host" }}",
+      "server": {
+        "port": 2368,
+        "host": "0.0.0.0"
+      },
+      "database": {
+        "client": "sqlite3",
+        "connection": {
+          "filename": "/var/lib/ghost/content/data/ghost.db"
+        },
+        "useNullAsDefault": true
+      },
+      "logging": {
+        "path": "/var/lib/ghost/content/logs",
+        "useLocalTime": true,
+        "level": "info",
+        "rotation": {
+          "enabled": true,
+          "count": 15,
+          "period": "1d",
+          "size": "10m"
+        },
+        "transports": ["stdout", "file"]
+      }
+    }
