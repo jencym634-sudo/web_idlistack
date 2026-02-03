@@ -24,9 +24,11 @@ spec:
 
           env:
             - name: url
-              value: "http://localhost:2368"
-            - name: NODE_ENV
-              value: production
+              value: "http://{{ index .Values.ingress.hosts 0 "host" | default "example.com" }}"
+            - name: database__client
+              value: "{{ .Values.database.client | default "sqlite3" }}"
+            - name: database__connection__filename
+              value: "{{ .Values.database.connection.filename | default "/var/lib/ghost/content/data/ghost.db" }}"
 
           volumeMounts:
             # Ghost content (images, sqlite db, logs)
