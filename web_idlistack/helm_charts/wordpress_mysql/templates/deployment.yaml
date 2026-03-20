@@ -28,8 +28,8 @@ spec:
         - name: WORDPRESS_DB_NAME
           value: "{{ .Values.mysql.database }}"
         volumeMounts:
-        - name: wordpress-storage
-          mountPath: /var/www/html
+          - name: wordpress-storage
+            mountPath: /var/www/html
 
       - name: mysql
         image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
@@ -51,8 +51,8 @@ spec:
       volumes:
       - name: wordpress-storage
         persistentVolumeClaim:
-          claimName: claimName: {{ .Release.Name }}-wordpress-pvc
+          claimName: {{ .Release.Name }}-wordpress-pvc
 
       - name: mysql-storage
         persistentVolumeClaim:
-          claimName: claimName: {{ .Release.Name }}-mysql-pvc
+          claimName: {{ .Release.Name }}-mysql-pvc

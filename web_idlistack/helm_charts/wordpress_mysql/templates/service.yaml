@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: wordpress
 spec:
-  type: {{ .Values.wordpress.service.type }}
+  type: ClusterIP
   selector:
     app: wordpress
   ports:

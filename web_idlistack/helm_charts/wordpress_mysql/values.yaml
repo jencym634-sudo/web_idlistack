@@ -21,7 +21,7 @@ persistence:
   storageClass: longhorn
 
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   host: wordpress.local
   path: /
