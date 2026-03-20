@@ -17,9 +17,9 @@ labels:
   region: in-central
 
 ingress:
-  enabled: true
+  enabled: false
   hosts:
-    - host: "" #Add domain
+    - host: "ghost.local" #Add domain
   tls:
     - secretName: "" #Add domain
       hosts:

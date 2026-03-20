@@ -1,0 +1,27 @@
+wordpress:
+  image:
+    repository: wordpress
+    tag: latest
+  service:
+    type: NodePort
+    port: 80
+
+mysql:
+  image:
+    repository: mysql
+    tag: "8.0"
+  database: wordpress
+  user: wordpress
+  password: wordpress
+  rootPassword: rootpassword
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: longhorn
+
+ingress:
+  enabled: false
+  className: nginx
+  host: wordpress.local
+  path: /

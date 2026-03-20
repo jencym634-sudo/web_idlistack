@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wordpress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wordpress
+  template:
+    metadata:
+      labels:
+        app: wordpress
+    spec:
+      containers:
+
+      - name: wordpress
+        image: "{{ .Values.wordpress.image.repository }}:{{ .Values.wordpress.image.tag }}"
+        ports:
+        - containerPort: 80
+        env:
+        - name: WORDPRESS_DB_HOST
+          value: "127.0.0.1"
+        - name: WORDPRESS_DB_USER
+          value: "{{ .Values.mysql.user }}"
+        - name: WORDPRESS_DB_PASSWORD
+          value: "{{ .Values.mysql.password }}"
+        - name: WORDPRESS_DB_NAME
+          value: "{{ .Values.mysql.database }}"
+        volumeMounts:
+        - name: wordpress-storage
+          mountPath: /var/www/html
+
+      - name: mysql
+        image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_DATABASE
+          value: "{{ .Values.mysql.database }}"
+        - name: MYSQL_USER
+          value: "{{ .Values.mysql.user }}"
+        - name: MYSQL_PASSWORD
+          value: "{{ .Values.mysql.password }}"
+        - name: MYSQL_ROOT_PASSWORD
+          value: "{{ .Values.mysql.rootPassword }}"
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: /var/lib/mysql
+
+      volumes:
+      - name: wordpress-storage
+        persistentVolumeClaim:
+          claimName: claimName: {{ .Release.Name }}-wordpress-pvc
+
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: claimName: {{ .Release.Name }}-mysql-pvc
